@@ -18,24 +18,4 @@ class MultiPolygon:
 
     def bounding_box(self) -> BoundingBox:
         """Get the bounding box of this MultiPolygon."""
-        if len(self.polygons) == 0:
-            raise ValueError("Cannot get bounding box of empty MultiPolygon.")
-
-        xmin = self.polygons[0][0][0]
-        ymin = self.polygons[0][0][1]
-        xmax = self.polygons[0][0][0]
-        ymax = self.polygons[0][0][1]
-
-        for polygon in self.polygons:
-            for point in polygon:
-                xmin = min(xmin, point[0])
-                ymin = min(ymin, point[1])
-                xmax = max(xmax, point[0])
-                ymax = max(ymax, point[1])
-
-        return BoundingBox(
-            xmin=xmin,
-            ymin=ymin,
-            xmax=xmax,
-            ymax=ymax,
-        )
+        pass

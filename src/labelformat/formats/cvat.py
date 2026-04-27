@@ -72,12 +72,7 @@ class CVATAnnotations(BaseXmlModel, tag="annotations", search_mode="unordered"):
 class _CVATBaseInput:
     @staticmethod
     def add_cli_arguments(parser: ArgumentParser) -> None:
-        parser.add_argument(
-            "--input-file",
-            type=Path,
-            required=True,
-            help="Path to input CVAT XML file",
-        )
+        pass
 
     def __init__(self, input_file: Path) -> None:
         xml_text = input_file.read_text()
@@ -87,58 +82,16 @@ class _CVATBaseInput:
             raise ValueError(f"Could not parse XML file {input_file}: {ex}") from ex
 
     def get_categories(self) -> Iterable["Category"]:
-        meta = self._data.meta
-        labels: Optional[List[CVATLabel]] = None
-        if meta.task is not None and meta.task.labels:
-            labels = meta.task.labels.label_list
-        elif meta.job is not None and meta.job.labels:
-            labels = meta.job.labels.label_list
-        elif meta.project is not None and meta.project.labels:
-            labels = meta.project.labels.label_list
-        if labels is None:
-            raise ValueError(
-                "Could not find labels in meta/task, meta/job, or meta/project"
-            )
-        for idx, label in enumerate(labels, start=1):
-            yield Category(id=idx, name=label.name)
+        pass
 
     def get_images(self) -> Iterable["Image"]:
-        for img in self._data.images:
-            yield Image(
-                id=img.id,
-                filename=img.name,
-                width=img.width,
-                height=img.height,
-            )
+        pass
 
 
 @cli_register(format="cvat", task=Task.OBJECT_DETECTION)
 class CVATObjectDetectionInput(_CVATBaseInput, ObjectDetectionInput):
     def get_labels(self) -> Iterable["ImageObjectDetection"]:
-        category_by_name: Dict[str, Category] = {
-            cat.name: cat for cat in self.get_categories()
-        }
-        for img in self._data.images:
-            objects = []
-            for box in img.boxes:
-                cat = category_by_name.get(box.label)
-                if cat is None:
-                    raise ParseError(f"Unknown category name '{box.label}'.")
-                objects.append(
-                    SingleObjectDetection(
-                        category=cat,
-                        box=BoundingBox.from_format(
-                            bbox=[box.xtl, box.ytl, box.xbr, box.ybr],
-                            format=BoundingBoxFormat.XYXY,
-                        ),
-                    )
-                )
-            yield ImageObjectDetection(
-                image=Image(
-                    id=img.id, filename=img.name, width=img.width, height=img.height
-                ),
-                objects=objects,
-            )
+        pass
 
 
 class AnnotationScope(Enum):
@@ -148,25 +101,13 @@ class AnnotationScope(Enum):
 
     @staticmethod
     def allowed_values() -> str:
-        return ", ".join(scope.value for scope in AnnotationScope)
+        pass
 
 
 class _CVATBaseOutput:
     @staticmethod
     def add_cli_arguments(parser: ArgumentParser) -> None:
-        parser.add_argument(
-            "--output-folder",
-            type=Path,
-            required=True,
-            help="Output folder to store generated CVAT XML annotations file",
-        )
-        parser.add_argument(
-            "--output-annotation-scope",
-            choices=[scope.value for scope in AnnotationScope],
-            default="task",
-            help="Define the annotation scope to determine the XML structure. Allowed values: "
-            + AnnotationScope.allowed_values(),
-        )
+        pass
 
     def __init__(
         self,
@@ -185,50 +126,4 @@ class _CVATBaseOutput:
 @cli_register(format="cvat", task=Task.OBJECT_DETECTION)
 class CVATObjectDetectionOutput(_CVATBaseOutput, ObjectDetectionOutput):
     def save(self, label_input: ObjectDetectionInput) -> None:
-        images = [
-            CVATImage(
-                id=label.image.id,
-                name=label.image.filename,
-                width=label.image.width,
-                height=label.image.height,
-                boxes=[
-                    CVATBox(
-                        label=obj.category.name,
-                        xtl=obj.box.xmin,
-                        ytl=obj.box.ymin,
-                        xbr=obj.box.xmax,
-                        ybr=obj.box.ymax,
-                    )
-                    for obj in label.objects
-                ],
-            )
-            for label in label_input.get_labels()
-        ]
-        labels = CVATLabels(
-            label_list=[
-                CVATLabel(name=cat.name) for cat in label_input.get_categories()
-            ]
-        )
-        if self._annotation_scope == AnnotationScope.TASK:
-            meta = CVATMeta(task=CVATTask(labels=labels))
-        elif self._annotation_scope == AnnotationScope.PROJECT:
-            meta = CVATMeta(project=CVATProject(labels=labels))
-        elif self._annotation_scope == AnnotationScope.JOB:
-            meta = CVATMeta(job=CVATJob(labels=labels))
-        else:
-            raise ValueError(
-                f"Unknown annotation_scope: {self._annotation_scope}. Allowed values: {AnnotationScope.allowed_values()}."
-            )
-        annotations = CVATAnnotations(meta=meta, images=images)
-
-        self._output_folder.mkdir(parents=True, exist_ok=True)
-        output_file = self._output_folder / "annotations.xml"
-        # Convert the Pydantic model to an XML format (as bytes or string).
-        xml_bytes = annotations.to_xml()
-        # Ensure the XML output is a string — decode bytes or use as-is if it's already a string.
-        if isinstance(xml_bytes, bytes):
-            xml_string = xml_bytes.decode("utf-8")
-        else:
-            xml_string = xml_bytes
-        with output_file.open("w", encoding="utf-8") as f:
-            f.write(xml_string)
+        pass

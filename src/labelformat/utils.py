@@ -52,21 +52,11 @@ class ImageDimensionError(Exception):
 
 
 def _path_suffix(path: PathLike) -> str:
-    path_str = str(path)
-    parsed = urlsplit(path_str)
-    # For URI-like inputs (s3://, memory://, file://), extract suffix from URL path.
-    if parsed.scheme:
-        return PurePosixPath(parsed.path).suffix.lower()
-    return Path(path_str).suffix.lower()
+    pass
 
 
 def _relative_path(path: str, root: str) -> str:
-    root_path = PurePosixPath(root)
-    try:
-        return str(PurePosixPath(path).relative_to(root_path))
-    except ValueError:
-        # Fallback for filesystems that may return non-normalized paths.
-        return posixpath.relpath(path, start=root if root else ".")
+    pass
 
 
 def get_jpeg_dimensions(file_path: PathLike) -> Tuple[int, int]:
@@ -92,26 +82,7 @@ def get_jpeg_dimensions(file_path: PathLike) -> Tuple[int, int]:
     Raises:
         ImageDimensionError: If dimensions cannot be extracted from headers
     """
-    try:
-        with fsspec.open(str(file_path), "rb") as img_file:
-            # Skip SOI marker
-            img_file.seek(2)
-            while True:
-                marker = img_file.read(2)
-                if len(marker) < 2:
-                    raise ImageDimensionError("Invalid JPEG format")
-                # Find SOFn marker
-                if marker[0] == 0xFF and marker[1] in JPEG_SOF_MARKERS:
-                    # Skip marker length
-                    img_file.seek(3, 1)
-                    h = int.from_bytes(img_file.read(2), "big")
-                    w = int.from_bytes(img_file.read(2), "big")
-                    return w, h
-                # Skip to next marker
-                length = int.from_bytes(img_file.read(2), "big")
-                img_file.seek(length - 2, 1)
-    except Exception as e:
-        raise ImageDimensionError(f"Failed to read JPEG dimensions: {str(e)}")
+    pass
 
 
 def get_png_dimensions(file_path: PathLike) -> Tuple[int, int]:
@@ -137,20 +108,7 @@ def get_png_dimensions(file_path: PathLike) -> Tuple[int, int]:
     Raises:
         ImageDimensionError: If dimensions cannot be extracted from headers
     """
-    try:
-        with fsspec.open(str(file_path), "rb") as img_file:
-            # Skip PNG signature
-            img_file.seek(8)
-            # Read IHDR chunk
-            chunk_length = int.from_bytes(img_file.read(4), "big")
-            chunk_type = img_file.read(4)
-            if chunk_type == b"IHDR":
-                w = int.from_bytes(img_file.read(4), "big")
-                h = int.from_bytes(img_file.read(4), "big")
-                return w, h
-            raise ImageDimensionError("Invalid PNG format")
-    except Exception as e:
-        raise ImageDimensionError(f"Failed to read PNG dimensions: {str(e)}")
+    pass
 
 
 def get_image_dimensions(image_path: PathLike) -> Tuple[int, int]:
@@ -165,21 +123,7 @@ def get_image_dimensions(image_path: PathLike) -> Tuple[int, int]:
     Raises:
         Exception: If image dimensions cannot be extracted using any method
     """
-    suffix = _path_suffix(image_path)
-    if suffix in {".jpg", ".jpeg"}:
-        try:
-            return get_jpeg_dimensions(image_path)
-        except ImageDimensionError:
-            pass
-    elif suffix == ".png":
-        try:
-            return get_png_dimensions(image_path)
-        except ImageDimensionError:
-            pass
-
-    with fsspec.open(str(image_path), "rb") as img_file:
-        with PIL.Image.open(img_file) as img:
-            return img.size
+    pass
 
 
 def get_images_from_folder(folder: PathLike) -> Iterable[Image]:
@@ -190,26 +134,4 @@ def get_images_from_folder(folder: PathLike) -> Iterable[Image]:
     Args:
         folder: Path or URI to the folder containing images.
     """
-    image_id = 0
-    logger.debug(f"Listing images in '{folder}'...")
-    fs, fs_folder = url_to_fs(str(folder))
-    if not fs.exists(fs_folder):
-        logger.debug(f"Image folder '{folder}' does not exist.")
-        return
-
-    for image_path in fs.find(fs_folder):
-        if fs.isdir(image_path):
-            continue
-        if _path_suffix(image_path) not in IMAGE_EXTENSIONS:
-            logger.debug(f"Skipping non-image file '{image_path}'")
-            continue
-        image_filename = _relative_path(path=image_path, root=fs_folder)
-        image_uri = fs.unstrip_protocol(image_path)
-        image_width, image_height = get_image_dimensions(image_uri)
-        yield Image(
-            id=image_id,
-            filename=image_filename,
-            width=image_width,
-            height=image_height,
-        )
-        image_id += 1
+    pass

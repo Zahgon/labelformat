@@ -28,10 +28,10 @@ class _CustomBaseInput:
         )
 
     def get_categories(self) -> Iterable[Category]:
-        return self.categories
+        pass
 
     def get_images(self) -> Iterable[Image]:
-        return self.images
+        pass
 
 
 @dataclass
@@ -46,4 +46,4 @@ class LabelformatObjectDetectionInput(_CustomBaseInput, ObjectDetectionInput):
     """
 
     def get_labels(self) -> Iterable[ImageObjectDetection]:
-        return self.labels
+        pass

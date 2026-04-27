@@ -37,72 +37,7 @@ class MaskPairInstanceSegmentationInput(InstanceSegmentationInput):
 
     @staticmethod
     def add_cli_arguments(parser: ArgumentParser) -> None:
-        parser.add_argument(
-            "--image-glob",
-            type=str,
-            required=True,
-            help="Glob pattern for image files (e.g., 'images/**/*.jpg')",
-        )
-        parser.add_argument(
-            "--mask-glob",
-            type=str,
-            required=True,
-            help="Glob pattern for mask files (e.g., 'masks/**/*.png')",
-        )
-        parser.add_argument(
-            "--base-path",
-            type=Path,
-            default=Path("."),
-            help="Base directory for glob patterns (default: current directory)",
-        )
-        parser.add_argument(
-            "--pairing-mode",
-            choices=["stem", "regex", "index"],
-            default="stem",
-            help="How to match images to masks: stem (filename), regex (numeric ID), index (sorted order)",
-        )
-        parser.add_argument(
-            "--category-names",
-            type=str,
-            required=True,
-            help="Comma-separated category names (e.g., 'crack,defect')",
-        )
-        parser.add_argument(
-            "--threshold",
-            type=int,
-            default=-1,
-            help="Binarization threshold 0-255, negative for automatic Otsu",
-        )
-        parser.add_argument(
-            "--min-area",
-            type=float,
-            default=10.0,
-            help="Minimum instance area in pixels to include",
-        )
-        parser.add_argument(
-            "--morph-open",
-            type=int,
-            default=0,
-            help="Morphological opening kernel size in pixels (0 to disable)",
-        )
-        parser.add_argument(
-            "--morph-close",
-            type=int,
-            default=0,
-            help="Morphological closing kernel size in pixels (0 to disable)",
-        )
-        parser.add_argument(
-            "--segmentation-type",
-            choices=["polygon", "rle"],
-            default="polygon",
-            help="Output segmentation format: polygon or RLE",
-        )
-        parser.add_argument(
-            "--approx-epsilon",
-            type=float,
-            default=0.0,
-            help="Polygon approximation factor (0.0 for full detail)",
-        )
+        pass
 
     def __init__(
         self,
@@ -144,73 +79,12 @@ class MaskPairInstanceSegmentationInput(InstanceSegmentationInput):
 
     def get_categories(self) -> Iterable[Category]:
         """Get the categories for this dataset."""
-        yield from self._categories
+        pass
 
     def get_images(self) -> Iterable[Image]:
         """Get images from the image/mask pairs."""
-        for image_id, (image_path, _) in enumerate(self._image_mask_pairs):
-            width, height = get_image_dimensions(image_path)
-            yield Image(
-                id=image_id,
-                filename=image_path.name,
-                width=width,
-                height=height,
-            )
+        pass
 
     def get_labels(self) -> Iterable[ImageInstanceSegmentation]:
         """Get instance segmentation labels by processing mask images."""
-        images = {img.id: img for img in self.get_images()}
-
-        for image_id, (image_path, mask_path) in enumerate(self._image_mask_pairs):
-            # Load and binarize the mask
-            binary_mask = binarize_mask(
-                mask_path=mask_path,
-                threshold=self._threshold,
-                morph_open=self._morph_open,
-                morph_close=self._morph_close,
-            )
-
-            # Extract individual instances via connected components
-            instance_masks = extract_instance_masks(binary_mask)
-
-            # Convert each instance to segmentation format
-            objects: List[SingleInstanceSegmentation] = []
-            for instance_mask in instance_masks:
-                # Skip instances that are too small
-                area = float(instance_mask.sum())
-                if area < self._min_area:
-                    continue
-
-                # Convert to appropriate segmentation format
-                segmentation: Union[MultiPolygon, BinaryMaskSegmentation]
-                if self._segmentation_type == "polygon":
-                    segmentation = mask_to_multipolygon(
-                        binary_mask=instance_mask,
-                        approx_epsilon=self._approx_epsilon,
-                    )
-                elif self._segmentation_type == "rle":
-                    segmentation = mask_to_binary_mask_segmentation(instance_mask)
-                else:
-                    raise ValueError(
-                        f"Invalid segmentation type: {self._segmentation_type}."
-                        "Valid options are: polygon, rle"
-                    )
-
-                # Use the first category for now (could be extended to support multiple categories)
-                category = (
-                    self._categories[0]
-                    if self._categories
-                    else Category(id=0, name="object")
-                )
-
-                objects.append(
-                    SingleInstanceSegmentation(
-                        category=category,
-                        segmentation=segmentation,
-                    )
-                )
-
-            yield ImageInstanceSegmentation(
-                image=images[image_id],
-                objects=objects,
-            )
+        pass

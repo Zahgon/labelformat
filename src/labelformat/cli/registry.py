@@ -30,22 +30,6 @@ _REGISTRY = Registry(
 
 def cli_register(format: str, task: Task) -> Callable[[Type], Type]:  # type: ignore[type-arg]
     def decorator(cls: Type) -> Type:  # type: ignore[type-arg]
-        if issubclass(cls, ObjectDetectionInput) or issubclass(
-            cls, InstanceSegmentationInput
-        ):
-            _REGISTRY.input[task][format] = cls
-        elif issubclass(cls, ObjectDetectionOutput) or issubclass(
-            cls, InstanceSegmentationOutput
-        ):
-            _REGISTRY.output[task][format] = cls
-        else:
-            raise ValueError(
-                "Can only register classes which extend one of: "
-                f"'{ObjectDetectionInput}', "
-                f"'{InstanceSegmentationInput}', "
-                f"'{ObjectDetectionOutput}', "
-                f"'{InstanceSegmentationOutput}'"
-            )
-        return cls
+        pass
 
     return decorator
